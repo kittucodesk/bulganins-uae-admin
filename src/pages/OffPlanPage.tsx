@@ -209,6 +209,7 @@ export default function OffPlanPage() {
               <thead className="bg-[#FAFAF9] text-[10px] uppercase tracking-wider text-[#69717A] border-b border-black/10">
                 <tr>
                   <th className="px-5 py-3">Project</th>
+                  <th className="px-5 py-3">Source</th>
                   <th className="px-5 py-3">Starting Price</th>
                   <th className="px-5 py-3">Payment Plan</th>
                   <th className="px-5 py-3">Handover</th>
@@ -223,7 +224,13 @@ export default function OffPlanPage() {
                       <div className="font-semibold text-[#1D2025]">{item.name}</div>
                       <div className="text-[11px] text-[#69717A]">
                         {item.developer?.name ?? "No developer"} · {item.community ?? "-"}
+                        {item.genieMapId ? ` · ID #${item.genieMapId}` : ""}
                       </div>
+                    </td>
+                    <td className="px-5 py-3">
+                      <Badge tone={item.source === "propertyaster" ? "navy" : "neutral"}>
+                        {item.source ?? "manual"}
+                      </Badge>
                     </td>
                     <td className="px-5 py-3 font-semibold text-[#071D3A]">
                       {item.startingPrice ? `${item.currency} ${Number(item.startingPrice).toLocaleString()}` : "-"}

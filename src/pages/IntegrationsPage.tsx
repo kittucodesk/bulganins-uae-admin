@@ -65,15 +65,18 @@ export default function IntegrationsPage() {
     }
   };
 
-  const triggerSync = async (type: string) => {
-    setSyncingType(type);
+  const triggerSync = async (type: string, subPath = "") => {
+    setSyncingType(subPath ? `${type}:${subPath}` : type);
     try {
-      const endpoint = type === "propertyaster_secondary" ? "/api/admin/sync/secondary" : "/api/admin/sync/offplan";
+      const endpoint =
+        type === "propertyaster_secondary"
+          ? "/api/admin/sync/secondary"
+          : `/api/admin/sync/offplan${subPath ? `/${subPath}` : ""}`;
       const res = await apiRequest(endpoint, { method: "POST", body: JSON.stringify({ syncType: "full" }) });
       if (res.data?.status === "failed") {
         toast.error(res.data.errorSummary ?? "Sync failed");
       } else {
-        toast.success(`Sync completed: ${res.data?.status}`);
+        toast.success(`Sync completed${subPath ? ` (${subPath})` : ""}: ${res.data?.status ?? "ok"}`);
       }
       void load();
     } catch (err: any) {
@@ -147,11 +150,31 @@ export default function IntegrationsPage() {
                 <Button variant="navy" onClick={() => void saveIntegration(intg.type)}>
                   <Save className="w-3.5 h-3.5" /> Save Config
                 </Button>
-                <Button onClick={() => void triggerSync(intg.type)} disabled={syncingType === intg.type}>
+                <Button onClick={() => void triggerSync(intg.type)} disabled={Boolean(syncingType)}>
                   <RefreshCw className={`w-3.5 h-3.5 ${syncingType === intg.type ? "animate-spin" : ""}`} />
                   {syncingType === intg.type ? "Syncing..." : "Run Full Sync"}
                 </Button>
               </div>
+              {intg.type === "propertyaster_offplan" && (
+                <div className="flex flex-wrap gap-1.5 pt-2">
+                  {[
+                    { label: "Sync Masters", path: "masters" },
+                    { label: "Sync Districts", path: "districts" },
+                    { label: "Sync Developers", path: "developers" },
+                    { label: "Sync Projects", path: "projects" },
+                  ].map((s) => (
+                    <Button
+                      key={s.path}
+                      variant="secondary"
+                      size="sm"
+                      disabled={Boolean(syncingType)}
+                      onClick={() => void triggerSync(intg.type, s.path)}
+                    >
+                      {syncingType === `${intg.type}:${s.path}` ? "Syncing..." : s.label}
+                    </Button>
+                  ))}
+                </div>
+              )}
             </Card>
           );
         })}
