@@ -17,6 +17,7 @@ import {
   Select,
   Textarea,
 } from "../components/ui";
+import ImageUploadField from "../components/ImageUploadField";
 
 const EMPTY_BLOG = {
   title: "",
@@ -234,7 +235,15 @@ export default function BlogsPage() {
           </Field>
           <Field label="Author Name"><Input value={form.authorName} onChange={(e) => setForm({ ...form, authorName: e.target.value })} /></Field>
           <Field label="Author Role"><Input value={form.authorRole} onChange={(e) => setForm({ ...form, authorRole: e.target.value })} /></Field>
-          <Field label="Featured Image URL"><Input value={form.featuredImage} onChange={(e) => setForm({ ...form, featuredImage: e.target.value })} /></Field>
+          <div className="sm:col-span-2">
+            <Field label="Featured Image">
+              <ImageUploadField
+                value={form.featuredImage}
+                onChange={(url) => setForm({ ...form, featuredImage: url })}
+                folder="blogs"
+              />
+            </Field>
+          </div>
           <Field label="Read Time"><Input placeholder="6 min read" value={form.readTime} onChange={(e) => setForm({ ...form, readTime: e.target.value })} /></Field>
           <div className="sm:col-span-2">
             <Field label="Excerpt"><Textarea rows={2} value={form.excerpt} onChange={(e) => setForm({ ...form, excerpt: e.target.value })} /></Field>

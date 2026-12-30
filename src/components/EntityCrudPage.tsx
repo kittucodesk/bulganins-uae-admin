@@ -17,15 +17,17 @@ import {
   Select,
   Textarea,
 } from "./ui";
+import ImageUploadField from "./ImageUploadField";
 
 export interface FieldConfig {
   key: string;
   label: string;
-  type: "text" | "email" | "number" | "textarea" | "select" | "checkbox" | "csv";
+  type: "text" | "email" | "number" | "textarea" | "select" | "checkbox" | "csv" | "image";
   required?: boolean;
   fullWidth?: boolean;
   placeholder?: string;
   hint?: string;
+  uploadFolder?: string;
   options?: { label: string; value: string }[];
   defaultValue?: any;
 }
@@ -275,6 +277,13 @@ export default function EntityCrudPage({
                         <option key={o.value} value={o.value}>{o.label}</option>
                       ))}
                     </Select>
+                  ) : f.type === "image" ? (
+                    <ImageUploadField
+                      value={form[f.key] ?? ""}
+                      onChange={(url) => setForm({ ...form, [f.key]: url })}
+                      folder={f.uploadFolder ?? "general"}
+                      placeholder={f.placeholder}
+                    />
                   ) : (
                     <Input
                       type={f.type === "csv" ? "text" : f.type}
